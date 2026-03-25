@@ -1,0 +1,36 @@
+{
+  "name": "net-ip-watch",
+  "version": "0.1.0",
+  "description": "CLI-first IP change monitor for public and local network addresses.",
+  "type": "commonjs",
+  "main": "./src/ip-monitor.js",
+  "exports": {
+    ".": "./src/ip-monitor.js"
+  },
+  "bin": {
+    "net-ip-watch": "./src/index.js"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "ip",
+    "ip-monitor",
+    "network",
+    "cli",
+    "vpn",
+    "public-ip",
+    "local-ip"
+  ],
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "node ./src/index.js",
+    "once": "node ./src/index.js --once",
+    "test": "node --test",
+    "pack:check": "npm pack --dry-run"
+  }
+}
