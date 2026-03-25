@@ -79,6 +79,62 @@ net-ip-watch --help
 - if your machine has VPN, virtual, or tunnel adapters, use `--interface` to narrow the watch scope
 - on non-macOS platforms the tool will skip system notifications without failing
 
+## MCP Server
+
+`net-ip-watch` can also run as an MCP server for agent and tool integrations.
+
+If the package is already installed:
+
+```bash
+net-ip-watch-mcp
+```
+
+If you want to launch it through `npx`:
+
+```bash
+npx -y -p net-ip-watch net-ip-watch-mcp
+```
+
+Example MCP client configuration:
+
+```json
+{
+  "mcpServers": {
+    "net-ip-watch": {
+      "command": "npx",
+      "args": ["-y", "-p", "net-ip-watch", "net-ip-watch-mcp"]
+    }
+  }
+}
+```
+
+Exposed tools:
+
+- `get_public_ip`: returns the current public egress IP, with optional `timeoutMs`
+- `get_local_ips`: returns current local IP addresses, with optional `interfaces`
+
+Example structured result:
+
+```json
+{
+  "ok": true,
+  "target": "public",
+  "entries": [
+    {
+      "name": "public",
+      "family": "IPv4",
+      "address": "154.84.135.10",
+      "cidr": null,
+      "source": "ipify"
+    }
+  ],
+  "code": null,
+  "message": null
+}
+```
+
+On tool errors, the server still returns structured output with `ok: false` and a stable `code`, such as `INVALID_ARGUMENT`, `PUBLIC_IP_LOOKUP_FAILED`, `FETCH_UNAVAILABLE`, or `INTERNAL_ERROR`.
+
 ## Library Usage
 
 The package also exports the monitoring functions if you want to use them in a script:

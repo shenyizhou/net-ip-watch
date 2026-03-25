@@ -79,6 +79,62 @@ net-ip-watch --help
 - 如果机器上有 VPN、虚拟网卡或隧道网卡，建议结合 `--interface` 缩小监控范围
 - 在非 macOS 平台上不会报错，只是不会发送系统通知
 
+## MCP Server
+
+`net-ip-watch` 也可以作为 MCP server 运行，供 agent 或工具系统直接调用。
+
+如果已经安装了包：
+
+```bash
+net-ip-watch-mcp
+```
+
+如果希望通过 `npx` 启动：
+
+```bash
+npx -y -p net-ip-watch net-ip-watch-mcp
+```
+
+示例 MCP 配置：
+
+```json
+{
+  "mcpServers": {
+    "net-ip-watch": {
+      "command": "npx",
+      "args": ["-y", "-p", "net-ip-watch", "net-ip-watch-mcp"]
+    }
+  }
+}
+```
+
+暴露的工具：
+
+- `get_public_ip`：查询当前公网出口 IP，可选 `timeoutMs`
+- `get_local_ips`：查询当前本地 IP，可选 `interfaces`
+
+结构化返回示例：
+
+```json
+{
+  "ok": true,
+  "target": "public",
+  "entries": [
+    {
+      "name": "public",
+      "family": "IPv4",
+      "address": "154.84.135.10",
+      "cidr": null,
+      "source": "ipify"
+    }
+  ],
+  "code": null,
+  "message": null
+}
+```
+
+当工具返回错误时，结果仍然是结构化的，只是 `ok` 会变成 `false`，同时带上稳定的 `code`，例如 `INVALID_ARGUMENT`、`PUBLIC_IP_LOOKUP_FAILED`、`FETCH_UNAVAILABLE` 或 `INTERNAL_ERROR`。
+
 ## 作为库使用
 
 如果你要在脚本中复用，也可以直接使用导出的监控函数：

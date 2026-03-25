@@ -1,14 +1,15 @@
 {
   "name": "net-ip-watch",
   "version": "0.1.0",
-  "description": "CLI-first IP change monitor for public and local network addresses.",
+  "description": "CLI-first IP change monitor with MCP server support for public and local network addresses.",
   "type": "commonjs",
   "main": "./src/ip-monitor.js",
   "exports": {
     ".": "./src/ip-monitor.js"
   },
   "bin": {
-    "net-ip-watch": "./src/index.js"
+    "net-ip-watch": "./src/index.js",
+    "net-ip-watch-mcp": "./src/mcp-server.js"
   },
   "files": [
     "src",
@@ -24,6 +25,8 @@
     "ip-monitor",
     "network",
     "cli",
+    "mcp",
+    "agent",
     "vpn",
     "public-ip",
     "local-ip"
@@ -31,8 +34,13 @@
   "license": "MIT",
   "scripts": {
     "start": "node ./src/index.js",
+    "mcp:start": "node ./src/mcp-server.js",
     "once": "node ./src/index.js --once",
     "test": "node --test",
     "pack:check": "npm pack --dry-run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.27.1",
+    "zod": "^4.3.6"
   }
 }
