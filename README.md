@@ -1,95 +1,87 @@
 # net-ip-watch
 
-`net-ip-watch` 是一个零依赖、CLI 优先的 Node.js IP 变化监控工具。它默认盯的是公网出口 IP，也支持切换到本地网卡模式，适合这些场景：
+[中文文档](./README.zh-CN.md)
 
-- 切换 Wi-Fi、热点、VPN 或代理后，确认公网出口 IP 是否变化
-- 只盯某张本地网卡，观察虚拟网卡、隧道网卡或物理网卡地址变化
-- 在终端里持续运行，变化时直接收到提示，而不是自己再写事件处理逻辑
+`net-ip-watch` is a zero-dependency, CLI-first Node.js tool for watching IP changes. By default it monitors your public IP, and it can also switch to local interface mode when you want to watch specific network adapters.
 
-检测到变化时，工具会：
+Typical use cases:
 
-- 在终端输出变化详情
-- 触发终端响铃
-- 在 macOS 上尝试发送系统通知
+- confirm whether your public IP changed after switching Wi-Fi, hotspot, VPN, or proxy
+- watch a specific local interface and ignore unrelated virtual or tunnel adapters
+- keep a terminal session running and get an immediate alert when the address changes
 
-## 和 `J-Chaniotis/ip-monitor` 的区别
+When a change is detected, the tool:
 
-| 维度 | `net-ip-watch` | `J-Chaniotis/ip-monitor` |
-| --- | --- | --- |
-| 主要形态 | 开箱即用 CLI，Node API 作为附加能力 | 面向代码集成的监听库 |
-| 监控目标 | 公网出口 IP + 本地网卡 IP | 主要围绕公网 IP 变化 |
-| 提醒方式 | 终端输出、响铃、macOS 通知 | 由调用方监听事件后自行处理 |
-| 适合场景 | 开发者本机、VPN 切换、命令行排障 | 应用内嵌、二次开发 |
-| 容错能力 | 内置多个公网 IP provider，失败自动回退 | 更偏库式接入，由业务决定外围体验 |
+- prints the diff in the terminal
+- triggers a terminal bell
+- tries to send a macOS system notification
 
-如果你的目标是“装上就能盯”，`net-ip-watch` 更直接；如果你的目标是“嵌到自己的应用里”，库式方案会更灵活。
+## Installation
 
-## 安装
+Requires Node.js 18 or newer.
 
-要求 Node.js 18 及以上。
-
-全局安装：
+Install globally:
 
 ```bash
 npm install -g net-ip-watch
 ```
 
-直接临时执行：
+Run without installing:
 
 ```bash
 npx net-ip-watch --once
 ```
 
-## CLI 用法
+## CLI Usage
 
-默认持续监控公网出口 IP：
+Monitor the current public IP continuously:
 
 ```bash
 net-ip-watch
 ```
 
-只查看当前公网 IP：
+Print the current public IP once:
 
 ```bash
 net-ip-watch --once
 ```
 
-自定义轮询间隔，单位秒：
+Use a custom polling interval in seconds:
 
 ```bash
 net-ip-watch --interval 2
 ```
 
-切换到本地网卡模式：
+Switch to local interface mode:
 
 ```bash
 net-ip-watch --target local
 ```
 
-只盯指定网卡，可重复传入，也可逗号分隔：
+Limit monitoring to specific interfaces. You can repeat `--interface` or pass a comma-separated list:
 
 ```bash
 net-ip-watch --target local --interface en0
 net-ip-watch --target local --interface en0,utun0
 ```
 
-查看帮助：
+Show help:
 
 ```bash
 net-ip-watch --help
 ```
 
-## 行为说明
+## Notes
 
-- 默认监控的是公网出口 IP，也就是外部网站看到的你的地址
-- 公网 IP 查询内置多个回显服务，某一个服务短暂失败时会自动回退
-- `--target local` 模式下会过滤回环地址和 IPv6 的 `fe80::` 链路本地地址
-- 如果你的机器上有 VPN、虚拟网卡或隧道网卡，建议配合 `--interface en0` 这类参数缩小监控范围
-- macOS 之外的平台不会报错，只是不会发送系统通知
+- the default target is your public egress IP, the address seen by external services
+- public IP lookup uses multiple providers and automatically falls back when one fails
+- `--target local` filters loopback addresses and IPv6 `fe80::` link-local addresses
+- if your machine has VPN, virtual, or tunnel adapters, use `--interface` to narrow the watch scope
+- on non-macOS platforms the tool will skip system notifications without failing
 
-## 作为库使用
+## Library Usage
 
-包根导出的是监控相关函数，适合你在脚本里复用：
+The package also exports the monitoring functions if you want to use them in a script:
 
 ```js
 const {
@@ -100,7 +92,7 @@ const {
 } = require("net-ip-watch");
 ```
 
-如果你只是想知道当前公网出口 IP：
+Example: fetch the current public IP once.
 
 ```js
 const { collectPublicIPs } = require("net-ip-watch");

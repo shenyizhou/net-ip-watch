@@ -12,7 +12,9 @@
   },
   "files": [
     "src",
-    "README.md"
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
   ],
   "engines": {
     "node": ">=18"
@@ -26,7 +28,7 @@
     "public-ip",
     "local-ip"
   ],
-  "license": "UNLICENSED",
+  "license": "MIT",
   "scripts": {
     "start": "node ./src/index.js",
     "once": "node ./src/index.js --once",
